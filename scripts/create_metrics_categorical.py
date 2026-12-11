@@ -1,21 +1,14 @@
-import pandas as pd
-import numpy as np
-from RetailChurnTemplateUtility import *
+from RetailChurnTemplateUtility import RetailChurnTemplateUtility
 
 
 def azureml_main(dataframe1=None, dataframe2=None):
-    key_column='UserId'
-    IsDevelopment=True
+    """Build Unique_* (distinct count) features per user."""
+    churn_period = dataframe1.iloc[0]['churn_period']
+    churn_util = RetailChurnTemplateUtility(churn_period=churn_period)
 
-    # Specifying churn start period
-    churn_period=dataframe1.iloc[0]['churn_period']   
-
-    # Feature Engineering
-    churnUtil = RetailChurnTemplateUtility(churn_period=churn_period)
-    dataframe2 = churnUtil.calculateStringDataFeatures(dataframe1,
-                                                       key_column,
-                                                       uniquable_columns=dataframe1.columns,
-                                                       rename_label='overall',
-                                                       IsDevelopment=IsDevelopment)
-    
-    return dataframe2
+    features = churn_util.calculateStringDataFeatures(dataframe1,
+                                                      'UserId',
+                                                      uniquable_columns=dataframe1.columns,
+                                                      IsDevelopment=True)
+    # Return value must be a sequence of pandas.DataFrame
+    return features,

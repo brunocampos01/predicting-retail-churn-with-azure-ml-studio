@@ -1,22 +1,14 @@
-import pandas as pd
-import numpy as np
-from RetailChurnTemplateUtility import *
+from RetailChurnTemplateUtility import RetailChurnTemplateUtility
+
 
 def azureml_main(dataframe1=None, dataframe2=None):
-    key_column='UserId'
-    Is_development=True
+    """Build Total_*, StDev_*, AvgTimeDelta and Recency features per user."""
+    churn_period = dataframe1.iloc[0]['churn_period']
+    churn_util = RetailChurnTemplateUtility(churn_period=churn_period)
 
-    # Specifying churn start period
-    churn_period=dataframe1.iloc[0]['churn_period']   
-
-    # Feature Engineering
-    churnUtil = RetailChurnTemplateUtility(churn_period=churn_period)
-    print(churnUtil)
-    
-    # Feature Engineering
-    return churnUtil.calculateNumericalDataFeatures(dataframe1,
-                                                    key_column, 
-                                                    summable_columns=dataframe1.columns,
-                                                    rename_label='overall',
-                                                    IsDevelopment=Is_development)
-    
+    features = churn_util.calculateNumericalDataFeatures(dataframe1,
+                                                         'UserId',
+                                                         summable_columns=dataframe1.columns,
+                                                         IsDevelopment=True)
+    # Return value must be a sequence of pandas.DataFrame
+    return features,

@@ -1,45 +1,33 @@
 import pandas as pd
-import numpy as np
-import datetime as dt
-from RetailChurnTemplateUtility import *
+
+from RetailChurnTemplateUtility import RetailChurnTemplateUtility, to_datetime
+
+DEFAULT_CHURN_PERIOD = 21
+CHURN_THRESHOLD = 0
 
 
-def azureml_main(dataframe1 = None, dataframe2 = None):
-    # The entry point function can contain up to two input arguments:
-    #    
-    # Param:
-    #   dataframe1: JoinedActivityUserInfor DataFrame
-    #   dataframe2: Churn Start Period 
-    print "----- Dataset to handler -----\n"
-    print dataframe1.columns
-    print dataframe1.info()
-    print "----- Dataset to handler -----\n"
+def azureml_main(dataframe1=None, dataframe2=None):
+    """Label each user as Churner or Nonchurner.
 
-    key_column='UserId'
-    activity_column='TransactionId'
-    
-    churn_period = 21
-    churn_threshold = 0
-  
-    dataframe1['Timestamp'] = dataframe1\
-        .apply(lambda x : dt.datetime.fromtimestamp(x['Timestamp']).strftime('%Y-%m-%d'), axis=1)
-    
-    # Convert Column
-    dataframe1['Parsed_Date'] = pd.to_datetime(dataframe1['Timestamp'])
-    
-    # Assigning Churn Status
-    churnUtil = RetailChurnTemplateUtility(churn_period,churn_threshold)
-    outdataframe = churnUtil.assign_churn_status(dataframe1,
-                                                 key_column=key_column,
-                                                 activity_column=activity_column) 
-    print('outdataframe.head()', outdataframe.head())
-    print('outdataframe.dtypes\n', outdataframe.dtypes)
-    
-    # Missing values
-    outdataframe.fillna('Unknown', inplace = True)
-    outdataframe['churn_period'] = churn_period
-    
-    to_keep_list = [row for row in outdataframe.columns if row != 'Parsed_Date']
-    
-    # Return value must be of a sequence of pandas.DataFrame
-    return outdataframe[to_keep_list]
+    Param:
+      dataframe1: activity joined with user info (needs UserId, TransactionId, Timestamp)
+      dataframe2: optional; a 'churn_period' column overrides DEFAULT_CHURN_PERIOD
+    """
+    key_column = 'UserId'
+    activity_column = 'TransactionId'
+
+    churn_period = DEFAULT_CHURN_PERIOD
+    if dataframe2 is not None and 'churn_period' in dataframe2.columns:
+        churn_period = int(dataframe2.iloc[0]['churn_period'])
+
+    activity = dataframe1.copy()
+    activity['Parsed_Date'] = to_datetime(activity['Timestamp'])
+
+    churn_util = RetailChurnTemplateUtility(churn_period, CHURN_THRESHOLD)
+    labels = churn_util.assign_churn_status(activity,
+                                            key_column=key_column,
+                                            activity_column=activity_column)
+    labels['churn_period'] = churn_period
+
+    # Return value must be a sequence of pandas.DataFrame
+    return labels,

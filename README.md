@@ -1,16 +1,16 @@
 # Challenge: Data Scientist
 ![License](https://img.shields.io/badge/Code%20License-MIT-blue.svg)
-[![Python 3](https://img.shields.io/badge/Python-3-blue.svg)](https://www.python.org/downloads/release/python-391/)
+[![Python 3](https://img.shields.io/badge/Python-3-blue.svg)](https://www.python.org/downloads/)
 
 ## Describe Project
 Predict retail churn
 
 ## Objectives
 - Use Microsoft Azure Machine Learning Studio
-- Import external librarie in Azure Machine Learning Studio
+- Import an external library in Azure Machine Learning Studio
 
 ## Data Source
-In this repository: [raw](https://github.com/brunocampos01/predicting-retail-churn-with-azure-ml-studio/tree/master/data/raw)
+In this repository: [data/raw](data/raw)
 
 ## Algorithms
 Boosted Decision Tree
@@ -19,9 +19,38 @@ Boosted Decision Tree
 <img src="images/sample_tree.JPG" align="center" height=auto width=30%/>
 
 ## Quickstart
-- [Step 01 - data cleansing and feature engineering](https://gallery.cortanaintelligence.com/Experiment/01-Retail-Churn-data-cleansing-and-feature-engineering)
-- [Step 02 - Train and evaluate](https://gallery.cortanaintelligence.com/Experiment/02-Retail-Churn-train-and-evaluate-model)
+- Step 01 - data cleansing and feature engineering (Azure ML Studio experiment)
+- Step 02 - train and evaluate (Azure ML Studio experiment)
 - [Step 03 - dashboard](data_visualization/)
+
+> Azure ML Studio (classic) and the Azure AI Gallery that hosted the published
+> experiments were retired by Microsoft, so the original experiment links no longer work.
+> The snapshots below show the experiments.
+
+## Feature engineering scripts
+The `Execute Python Script` modules of the experiment live in [scripts](scripts/):
+
+| Script | Output |
+|--------|--------|
+| `create_tag.py` | `Label` (Churner / Nonchurner) per user: no purchase in the last `churn_period` (21) days |
+| `create_metrics_numerical.py` | `Total_*`, `StDev_*`, `AvgTimeDelta`, `Recency` |
+| `create_metrics_categorical.py` | `Unique_*` (distinct counts) |
+| `create_averages.py` | `<Total_*>_per_<Unique_*>` ratios |
+
+All of them import `RetailChurnTemplateUtility.py`. Azure ML Studio loads it from
+`scripts/dataset_brunocampos01.zip` (connected to the script bundle port), so rebuild the
+zip after changing the utility:
+
+```bash
+cd scripts && python -c "import zipfile; zipfile.ZipFile('dataset_brunocampos01.zip', 'w', zipfile.ZIP_DEFLATED).write('RetailChurnTemplateUtility.py')"
+```
+
+Run the tests locally:
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+pytest
+```
 
 ## Requirements
 This project is tested with:
@@ -32,10 +61,9 @@ This project is tested with:
 | Windows 10                                        |
 | PowerBI                                           |
 | VS code                                           |
-| Python 3.5                                        |
+| Python 3                                          |
 | Lib Numpy                                         |
 | Lib Pandas                                        |
-| Lib azureml-sdk                                   |
 
 ## Snapshots
 
